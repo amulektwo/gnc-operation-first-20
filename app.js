@@ -172,8 +172,64 @@
   updateBreakEven();
 
   // =========================================================================
-  // 4. HUMMELSTOWN SCRIPT LAB & 6-ROUND MASTERY PRACTICE
+  // 4. MUSA VS BALINT COMPARISON, HUMMELSTOWN SCRIPT LAB & PRACTICE ROUNDS
   // =========================================================================
+  const scriptCompareData = [
+    {
+      tab: "Opener & Angle",
+      musa: "\"Hi, is this [Name]? Jason with GetNewCustomers.com here in Hummelstown. I came across your [verified HomeAdvisor/Angi listing]. Just to be clear, I'm not with them. Are you still using that service to bring in work?\"",
+      balint: "\"Hey [Name], this is Jason Tierney with Get New Customers. I was looking at [Trade]s in [City], saw you have [X] reviews, and noticed you're buried on Google Maps for [high-ticket job]. Got 30 seconds?\"",
+      mesh: "Use Musa's opener when the contractor is verified on Angi or HomeAdvisor (they already spend money on leads). Use Balint's opener when you find them purely on Google Maps."
+    },
+    {
+      tab: "Discovery & Listening",
+      musa: "Consultative and calm: \"How has that been working for you?\" [Listen deeply.] \"Which kinds of plumbing jobs would you like more of? Are you looking for more work right now or at capacity?\" Then reflects back: \"So you're getting [X] and what you really want is [Y]. Have I got that right?\"",
+      balint: "Fast 3-question pattern-interrupt: \"How long have you been running [Company]? What job do you want more of? Do you know where you're showing up on Google Maps right now?\" Keeps pace brisk and ends every statement with a question.",
+      mesh: "Musa's reflection question ('Have I got that right?') builds deep trust with skeptical owners; Balint's pace prevents rambling and keeps call control."
+    },
+    {
+      tab: "Proof & Demonstration",
+      musa: "Visual screen-share with the Partner Light Audit (no Google login needed): walks through profile checks, geographic heatmaps, competitor comparisons, and owner break-even job math on a computer now or at a booked appointment.",
+      balint: "Audio-only live Google Maps lookup right on the phone (no Zoom required): types audibly, names the real top-3 competitors outranking them, scrolls to #19/#22, and teaches the 4 ranking levers in plain English.",
+      mesh: "Run Balint's audio-only live lookup on every cold call to create immediate pain, then drop into Musa's Light Audit screen-share if they are at a desk or want to see the visual grid."
+    },
+    {
+      tab: "Close & Follow-Up",
+      musa: "Presents the matching package after walking through the 7-part demo and break-even math, confirms 6-month expectations, and asks if they want to proceed (or books a decision-maker review if they aren't at a computer).",
+      balint: "Assumptive one-call close right on the phone: \"Month-to-month, no contract, $750 Pro plan. Do you want to use Visa or Mastercard?\" Holds 5 full seconds of silence and stays on the line through checkout.",
+      mesh: "Combine Musa's honest break-even math and 6-month expectations with Balint's assumptive close and 5-second silence hold—never rush to fill the silence."
+    },
+    {
+      tab: "When to Use Which",
+      musa: "Best when the owner is paying Angi/HomeAdvisor, wants to see visual proof on a screen, has a spouse/partner who co-decides, or is considering Pro/Elite ($750 to $1,500/mo).",
+      balint: "Best when you reach a decisive owner directly on mobile, they aren't in front of a computer, and you want to surface ranking pain and close Starter/Pro ($500 to $750/mo) in 10 to 15 minutes.",
+      mesh: "Both scripts sell the exact same locked GNC offer (Musa Gee tiers + Paige fulfillment). The only difference is whether you close audio-only on call one or visual-first via Light Audit."
+    }
+  ];
+
+  const cmpTabsEl = document.getElementById("scriptCompareTabs");
+  const cmpMusaText = document.getElementById("cmpMusaText");
+  const cmpBalintText = document.getElementById("cmpBalintText");
+  const cmpMeshText = document.getElementById("cmpMeshText");
+
+  function renderScriptCompare(idx) {
+    const item = scriptCompareData[idx];
+    cmpMusaText.textContent = item.musa;
+    cmpBalintText.textContent = item.balint;
+    cmpMeshText.textContent = item.mesh;
+    cmpTabsEl.querySelectorAll(".chip-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  }
+
+  scriptCompareData.forEach((item, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `chip-btn${i === 0 ? " active" : ""}`;
+    btn.textContent = item.tab;
+    btn.addEventListener("click", () => renderScriptCompare(i));
+    cmpTabsEl.appendChild(btn);
+  });
+  renderScriptCompare(0);
+
   const scName = document.getElementById("scName");
   const scSource = document.getElementById("scSource");
   const scGoal = document.getElementById("scGoal");
@@ -184,10 +240,11 @@
     const s = scSource.value.trim() || "[verified listing]";
     const g = scGoal.value.trim() || "[desired jobs]";
     scriptLiveBox.innerHTML = `
-      <div><strong>1. Intro & Permission:</strong> "Hi, is this ${n}? Jason with GetNewCustomers.com here in Hummelstown. I came across your ${s}. Just to be clear, I'm not with them. Are you still using that service to bring in work?"</div>
-      <div><strong>2. Listen & Qualify:</strong> "How has that been working for you? Which kinds of plumbing jobs would you like more of, and can you handle more work right now?"</div>
-      <div><strong>3. Reflect & Direct Inquiries:</strong> "So what you really want is more ${g}. Our service improves how your business shows up when local customers search for those jobs, so they contact you directly."</div>
-      <div><strong>4. Demo Now or Book:</strong> "I can walk you through your current Google visibility and what our audit finds. Are you in front of a computer to look now, or should we lock a time with everyone involved in the decision?"</div>
+      <div><strong>1. Relevant Intro & Permission:</strong> "Hi, is this ${n}? Jason with GetNewCustomers.com here in Hummelstown. I came across your ${s}. Just to be clear, I'm not with them. Are you still using that service to bring in work?" <em>[Listen.]</em></div>
+      <div><strong>2. Diagnostic Questions:</strong> "How has that been working for you?" <em>[Listen and ask about their answer rather than launching into a monologue.]</em> "Which kinds of plumbing jobs would you like more of? And are you looking for more work right now, or are you already at capacity?"</div>
+      <div><strong>3. Reflect Their Problem:</strong> "So you're getting [their situation], and what you really want is more ${g}. Have I got that right?"</div>
+      <div><strong>4. Direct Inquiries Bridge:</strong> "Our service focuses on improving how your business shows up when local customers search for those services, so customers can contact your business directly."</div>
+      <div><strong>5. Demonstrate Now or Book:</strong> "I can walk you through your current Google visibility, what the audit actually finds, and what we would work on. Are you in front of a computer and able to look now?" <em>[If yes: demonstrate. If no: lock a specific time and confirm who else should be involved.]</em></div>
     `;
   }
 
