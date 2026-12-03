@@ -496,19 +496,74 @@
     document.getElementById("execProgress")
   );
 
-  const defaultProspects = [
-    { company: "[FICTIONAL SAMPLE] Keystone Plumbing (Dave)", phone: "717-555-0142 (Sample)", jobs: "Demo row only (local browser)", next: "Replace with real dials" },
-    { company: "[FICTIONAL SAMPLE] Susquehanna Drain (Tom)", phone: "717-555-0188 (Sample)", jobs: "Demo row only (local browser)", next: "Replace with real dials" }
+  const practiceSampleProspects = [
+    { company: "[PRACTICE SAMPLE] Keystone Plumbing (Dave)", phone: "717-555-0142 (Sample)", jobs: "Practice example only (not exported)", next: "Add real prospects above" }
   ];
 
-  let prospects = JSON.parse(localStorage.getItem("op20_prospects") || "null") || defaultProspects;
+  function isLegacyOp20Sample(str) {
+    const val = String(str || "");
+    return val.startsWith("[FICTIONAL SAMPLE]") || val.includes("Keystone Plumbing (Dave)") || val.includes("Susquehanna Drain");
+  }
+
+  function safeParseOp20(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function csvCell(val) {
+    let s = String(val ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  // Preserve existing saved browser entries without clearing storage
+  const prospects = safeParseOp20("op20_prospects");
   const prospectTableBody = document.getElementById("prospectTableBody");
 
   function renderProspects() {
-    prospectTableBody.innerHTML = "";
-    prospects.forEach((p) => {
+    prospectTableBody.textContent = "";
+    const realRows = prospects.filter((p) => !isLegacyOp20Sample(p.company));
+    const legacyRows = prospects.filter((p) => isLegacyOp20Sample(p.company));
+
+    if (realRows.length === 0) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td><strong>${p.company}</strong></td><td>${p.phone}</td><td>${p.jobs}</td><td>${p.next}</td>`;
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      td.textContent = "No real prospects saved yet in this browser. CSV export includes only your real saved entries.";
+      tr.appendChild(td);
+      prospectTableBody.appendChild(tr);
+    }
+
+    realRows.forEach((p) => {
+      const tr = document.createElement("tr");
+      [p.company, p.phone, p.jobs, p.next].forEach((val, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) {
+          const strong = document.createElement("strong");
+          strong.textContent = String(val || "");
+          td.appendChild(strong);
+        } else {
+          td.textContent = String(val || "");
+        }
+        tr.appendChild(td);
+      });
+      prospectTableBody.appendChild(tr);
+    });
+
+    const sampleDisplay = legacyRows.length > 0 ? legacyRows : practiceSampleProspects;
+    sampleDisplay.forEach((p) => {
+      const tr = document.createElement("tr");
+      tr.style.opacity = "0.72";
+      const label = String(p.company || "").includes("SAMPLE") ? p.company : `[PRACTICE SAMPLE] ${p.company}`;
+      [label, p.phone, p.jobs, p.next].forEach((val) => {
+        const td = document.createElement("td");
+        td.textContent = String(val || "");
+        tr.appendChild(td);
+      });
       prospectTableBody.appendChild(tr);
     });
   }
@@ -528,7 +583,16 @@
 
   const exportProspectsBtn = document.getElementById("exportProspectsBtn");
   exportProspectsBtn.addEventListener("click", () => {
-    const rows = ["Company,Phone/Source,Marketing & Jobs,Outcome/Next", ...prospects.map((p) => `"${p.company}","${p.phone}","${p.jobs}","${p.next}"`)];
+    const realRows = prospects.filter((p) => !isLegacyOp20Sample(p.company));
+    if (realRows.length === 0) {
+      exportProspectsBtn.textContent = "No Real Rows";
+      setTimeout(() => (exportProspectsBtn.textContent = "Copy CSV"), 1800);
+      return;
+    }
+    const rows = [
+      "Company,Phone/Source,Marketing & Jobs,Outcome/Next",
+      ...realRows.map((p) => [csvCell(p.company), csvCell(p.phone), csvCell(p.jobs), csvCell(p.next)].join(","))
+    ];
     navigator.clipboard.writeText(rows.join("\n")).then(() => {
       exportProspectsBtn.textContent = "Copied CSV";
       setTimeout(() => (exportProspectsBtn.textContent = "Copy CSV"), 1800);
