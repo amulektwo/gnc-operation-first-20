@@ -497,8 +497,8 @@
   );
 
   const defaultProspects = [
-    { company: "Keystone Plumbing (Dave)", phone: "717-555-0142 (Verified Angi)", jobs: "Paying Angi; wants water heaters", next: "Light Audit demo booked Thu 9 AM ET" },
-    { company: "Susquehanna Drain & Pipe (Tom)", phone: "717-555-0188 (Google Maps)", jobs: "Ranks #18; wants sewer line jobs", next: "Follow-up call Fri 2 PM ET" }
+    { company: "[FICTIONAL SAMPLE] Keystone Plumbing (Dave)", phone: "717-555-0142 (Sample)", jobs: "Demo row only (local browser)", next: "Replace with real dials" },
+    { company: "[FICTIONAL SAMPLE] Susquehanna Drain (Tom)", phone: "717-555-0188 (Sample)", jobs: "Demo row only (local browser)", next: "Replace with real dials" }
   ];
 
   let prospects = JSON.parse(localStorage.getItem("op20_prospects") || "null") || defaultProspects;
